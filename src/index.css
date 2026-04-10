@@ -1,0 +1,173 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Orbitron:wght@400;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%; /* Pure White */
+    --foreground: 0 0% 0%; /* Deep Black */
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 0%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 0%;
+
+    --primary: 260 89% 57%; /* #7C3AED violet-600 */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 220 14% 96%; /* #F3F4F6 */
+    --secondary-foreground: 0 0% 0%;
+
+    --muted: 220 14% 96%;
+    --muted-foreground: 215 16% 47%; /* gray-500 */
+
+    --accent: 260 89% 57%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 240 5.9% 10%;
+    --radius: 0.5rem;
+
+    /* Cyber Retro Palette */
+    --electric-blue: 195 100% 50%;
+    --hot-pink: 330 100% 50%;
+    --cyber-yellow: 60 100% 50%;
+    --terminal-green: 142 70% 50%;
+  }
+
+  .dark {
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
+  }
+}
+
+@keyframes scan-line {
+  0% { transform: translateY(-100%); opacity: 0; }
+  10% { opacity: 0.3; }
+  90% { opacity: 0.3; }
+  100% { transform: translateY(1000%); opacity: 0; }
+}
+
+@keyframes pulse-low-credits {
+  0% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(0.98); color: #ff3333; }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes glitch {
+  0% { clip-path: inset(40% 0 61% 0); transform: translate(-2px, 2px); }
+  20% { clip-path: inset(92% 0 1% 0); transform: translate(1px, -3px); }
+  40% { clip-path: inset(43% 0 1% 0); transform: translate(-1px, 2px); }
+  60% { clip-path: inset(25% 0 58% 0); transform: translate(2px, -1px); }
+  80% { clip-path: inset(54% 0 7% 0); transform: translate(-2px, 3px); }
+  100% { clip-path: inset(58% 0 43% 0); transform: translate(1px, -2px); }
+}
+
+@keyframes scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground relative;
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    opacity: 0.05;
+    pointer-events: none;
+    z-index: 9999;
+  }
+}
+
+/* CRT and Scanlines Effects */
+.scanlines {
+  position: relative;
+}
+
+.scanlines::before {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+  z-index: 50;
+  background-size: 100% 3px, 6px 100%;
+  pointer-events: none;
+}
+
+.crt-grain {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0.1;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+.retro-shadow {
+  box-shadow: 4px 4px 0px 0px black;
+  transition: all 0.1s ease-in-out;
+}
+
+.retro-shadow:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px 0px black;
+}
+
+.hard-shadow-pink {
+  box-shadow: 4px 4px 0px 0px black;
+}
+
+.glitch-hover:hover {
+  animation: glitch 0.3s infinite;
+}
+
+.retro-neon-text {
+  text-shadow: 0 0 5px hsl(var(--electric-blue)), 0 0 10px hsl(var(--electric-blue));
+}
+
+.seven-segment {
+  font-family: 'Orbitron', sans-serif;
+  text-shadow: 0 0 10px currentColor;
+}
+
+@layer utilities {
+  .font-mono {
+    font-family: 'VT323', monospace;
+  }
+  .font-pixel {
+    font-family: 'Press Start 2P', cursive;
+  }
+  .animate-scan-line {
+    animation: scan-line 4s linear infinite;
+  }
+  .animate-pulse-low {
+    animation: pulse-low-credits 2s ease-in-out infinite;
+  }
+  .animate-scroll {
+    animation: scroll 20s linear infinite;
+  }
+}
