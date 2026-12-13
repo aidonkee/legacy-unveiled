@@ -2,6 +2,7 @@ import { pino } from "pino";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { apiErrorSchema, healthResponseSchema } from "@exhumator/shared";
+import { AppError } from "@exhumator/shared";
 import { createApp, type AppDependencies } from "./app";
 
 const ALLOWED_ORIGIN = "https://app.example.com";
@@ -16,7 +17,15 @@ function makeApp(overrides: Partial<AppDependencies> = {}, configOverrides: Part
       ...configOverrides,
     },
     logger: pino({ level: "silent" }),
-    db: { ping: async () => undefined },
+    db: {
+      ping: async () => undefined,
+      withUser: async () => {
+        throw new Error("в этих тестах база пользователя не используется");
+      },
+    },
+    verifyToken: async () => {
+      throw new AppError("unauthorized", "Недействительный токен");
+    },
     version: "1.2.3",
     ...overrides,
   });
@@ -37,6 +46,9 @@ describe("GET /api/health", () => {
       db: {
         ping: async () => {
           throw new Error("connection refused");
+        },
+        withUser: async () => {
+          throw new Error("не используется");
         },
       },
     });
@@ -111,5 +123,24 @@ describe("защитные заголовки и лимиты", () => {
     const res = await request(app).get("/api/health");
     expect(res.status).toBe(429);
     expect(apiErrorSchema.parse(res.body).error.code).toBe("rate_limited");
+  });
+});
+
+describe("GET /api/me без валидного токена", () => {
+  it("без заголовка Authorization: 401 unauthorized", async () => {
+    const res = await request(makeApp()).get("/api/me");
+    expect(res.status).toBe(401);
+    expect(apiErrorSchema.parse(res.body).error.code).toBe("unauthorized");
+  });
+
+  it("заголовок не в формате Bearer JWT: 401", async () => {
+    const res = await request(makeApp()).get("/api/me").set("authorization", "Basic abc");
+    expect(res.status).toBe(401);
+  });
+
+  it("токен отклонён проверкой: 401 и сообщение проверки", async () => {
+    const res = await request(makeApp()).get("/api/me").set("authorization", "Bearer aaa.bbb.ccc");
+    expect(res.status).toBe(401);
+    expect(apiErrorSchema.parse(res.body).error.message).toBe("Недействительный токен");
   });
 });

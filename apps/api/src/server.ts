@@ -1,6 +1,7 @@
 import type { Server } from "node:http";
 import { EnvValidationError } from "@exhumator/shared";
 import { createApp } from "./app";
+import { supabaseJwtVerifier } from "./auth";
 import { loadApiConfig, type ApiConfig } from "./config";
 import { createDatabase } from "./db";
 import { createLogger } from "./logger";
@@ -23,7 +24,7 @@ const config = readConfig();
 const logger = createLogger(config);
 const db = createDatabase(config.DATABASE_URL);
 const version = process.env.npm_package_version ?? "0.0.0";
-const app = createApp({ config, logger, db, version });
+const app = createApp({ config, logger, db, verifyToken: supabaseJwtVerifier(config.SUPABASE_URL), version });
 
 const server: Server = app.listen(config.API_PORT, config.API_HOST, () => {
   logger.info({ host: config.API_HOST, port: config.API_PORT }, "API запущен");

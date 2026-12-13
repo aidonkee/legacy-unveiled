@@ -13,7 +13,7 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "npm run build --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc --noEmit -p supabase/tests",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run --project web --project node",
     "test:integration": "node scripts/with-supabase.mjs vitest run --project integration",
@@ -24,15 +24,17 @@
     "db:reset": "supabase db reset",
     "db:migrate": "supabase migration up",
     "db:new": "supabase migration new",
-    "db:types": "supabase gen types typescript --local --schema public > packages/shared/src/database.types.ts"
+    "db:types": "supabase gen types typescript --schema public > packages/shared/src/database.types.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.32.0",
     "@types/node": "^22.16.5",
+    "@types/pg": "^8.23.1",
     "eslint": "^9.32.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^15.15.0",
+    "pg": "^8.23.1",
     "supabase": "^3.6.0",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.38.0",

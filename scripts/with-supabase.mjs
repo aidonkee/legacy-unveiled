@@ -24,6 +24,7 @@ const child = spawn(command, args, {
     TEST_DATABASE_URL: supabaseEnv.dbUrl,
     TEST_SUPABASE_URL: supabaseEnv.apiUrl,
     TEST_SUPABASE_ANON_KEY: supabaseEnv.anonKey,
+    ...(supabaseEnv.serviceRoleKey ? { TEST_SUPABASE_SERVICE_ROLE_KEY: supabaseEnv.serviceRoleKey } : {}),
     VITE_SUPABASE_URL: supabaseEnv.apiUrl,
     VITE_SUPABASE_ANON_KEY: supabaseEnv.anonKey,
     VITE_API_URL: process.env.VITE_API_URL ?? "http://127.0.0.1:3001",

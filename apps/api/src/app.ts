@@ -10,17 +10,20 @@ import type { ApiConfig } from "./config";
 import type { Database } from "./db";
 import { errorHandler, notFoundHandler } from "./http/errors";
 import { healthRouter } from "./http/health";
+import { meRouter } from "./http/me";
+import type { JwtVerifier } from "./auth";
 
 export interface AppDependencies {
   config: Pick<ApiConfig, "CORS_ORIGINS" | "API_RATE_LIMIT_PER_MINUTE" | "API_BODY_LIMIT" | "API_TRUST_PROXY_HOPS">;
   logger: Logger;
-  db: Pick<Database, "ping">;
+  db: Pick<Database, "ping" | "withUser">;
+  verifyToken: JwtVerifier;
   version: string;
 }
 
 const REQUEST_ID_PATTERN = /^[A-Za-z0-9._-]{8,128}$/;
 
-export function createApp({ config, logger, db, version }: AppDependencies): Express {
+export function createApp({ config, logger, db, verifyToken, version }: AppDependencies): Express {
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", config.API_TRUST_PROXY_HOPS);
@@ -65,6 +68,7 @@ export function createApp({ config, logger, db, version }: AppDependencies): Exp
   app.use(express.json({ limit: config.API_BODY_LIMIT }));
 
   app.use("/api", healthRouter(db, version));
+  app.use("/api", meRouter(db, verifyToken));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

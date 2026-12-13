@@ -31,7 +31,12 @@ export function readSupabaseStatus() {
   if (missing.length > 0) {
     throw new Error(`supabase status не вернул ${missing.join(", ")}`);
   }
-  return { apiUrl: status.API_URL, dbUrl: status.DB_URL, anonKey: status.ANON_KEY };
+  return {
+    apiUrl: status.API_URL,
+    dbUrl: status.DB_URL,
+    anonKey: status.ANON_KEY,
+    serviceRoleKey: typeof status.SERVICE_ROLE_KEY === "string" ? status.SERVICE_ROLE_KEY : undefined,
+  };
 }
 
 export function ensureSupabaseStarted() {

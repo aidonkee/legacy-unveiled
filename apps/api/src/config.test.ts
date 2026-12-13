@@ -5,6 +5,7 @@ import { loadApiConfig } from "./config";
 const VALID = {
   DATABASE_URL: "postgresql://postgres:postgres@127.0.0.1:54322/postgres",
   CORS_ORIGINS: "http://127.0.0.1:8080, https://app.example.com",
+  SUPABASE_URL: "http://127.0.0.1:54321",
 };
 
 describe("loadApiConfig", () => {
@@ -22,7 +23,7 @@ describe("loadApiConfig", () => {
     } catch (error) {
       expect(error).toBeInstanceOf(EnvValidationError);
       const names = (error as EnvValidationError).issues.map((issue) => issue.split(":")[0]);
-      expect(names).toEqual(expect.arrayContaining(["DATABASE_URL", "CORS_ORIGINS"]));
+      expect(names).toEqual(expect.arrayContaining(["DATABASE_URL", "CORS_ORIGINS", "SUPABASE_URL"]));
     }
   });
 

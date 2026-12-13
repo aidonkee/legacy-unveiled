@@ -79,7 +79,7 @@ supabase/           Миграции БД, RLS-политики, seed, конф�
 - [x] 1.4 `.env.example` для каждого приложения с описанием каждой переменной.
 - [x] 1.5 Локальный Supabase (`supabase init`, `supabase start`), скрипты `db:reset`, `db:migrate`, `db:types` (генерация TS-типов из схемы).
 - [x] 1.6 Общие настройки API: helmet, CORS только для разрешённых origin из конфигурации, лимит размера тела, rate limiting, единый обработчик ошибок с кодами из `packages/shared`, структурные логи (pino) с request id.
-- [~] 1.7 CI на GitHub Actions: установка, typecheck, lint, unit-тесты, интеграционные тесты с Postgres, сборка, E2E.
+- [~] 1.7 CI на GitHub Actions: установка, typecheck, lint, unit-тесты, интеграционные тесты с Postgres, сборка, E2E. **Блокер:** GitHub не запускает задания: «account is locked due to a billing issue»; нужно действие владельца в настройках оплаты GitHub.
 - [x] 1.8 Скрипт `npm run dev` поднимает web, api, worker и Supabase.
 - [x] 1.9 Проверка: чистый клон → `npm ci` → `npm run dev` → `/api/health` отвечает и проверяет подключение к БД.
 
@@ -87,14 +87,14 @@ supabase/           Миграции БД, RLS-политики, seed, конф�
 
 Итог фазы: пользователь входит через GitHub, видит только свои данные, API отклоняет запросы без валидного токена.
 
-- [ ] 2.1 Схема БД миграциями в `supabase/migrations`:
+- [x] 2.1 Схема БД миграциями в `supabase/migrations`:
   `profiles`, `projects`, `project_sources`, `project_files`, `analysis_runs`, `issues`, `graph_nodes`, `graph_edges`, `migration_runs`, `agent_steps`, `generated_files`, `verification_results`, `jobs_events`, `credit_accounts`, `credit_ledger`, `payments`, `chat_threads`, `chat_messages`.
-- [ ] 2.2 RLS-политики на каждой таблице: пользователь читает и пишет только свои строки. Запись в `credit_ledger` и `payments` разрешена только service role.
-- [ ] 2.3 Триггер создания `profiles` и `credit_accounts` при регистрации пользователя.
+- [x] 2.2 RLS-политики на каждой таблице: пользователь читает и пишет только свои строки. Запись в `credit_ledger` и `payments` разрешена только service role.
+- [x] 2.3 Триггер создания `profiles` и `credit_accounts` при регистрации пользователя.
 - [ ] 2.4 Вход через GitHub OAuth в Supabase Auth. Сохранение `provider_token` для доступа к приватным репозиториям в зашифрованном виде на сервере (не в браузере).
-- [ ] 2.5 Middleware API: проверка JWT Supabase (подпись, срок, audience), загрузка пользователя, отказ 401/403 с кодом ошибки.
+- [x] 2.5 Middleware API: проверка JWT Supabase (подпись, срок, audience), загрузка пользователя, отказ 401/403 с кодом ошибки.
 - [ ] 2.6 Фронтенд: убрать фиктивный вход; `ProtectedRoute` для кабинета; корректный выход; сессия переживает перезагрузку страницы; переходы через роутер, а не `window.location`.
-- [ ] 2.7 Тесты RLS: под пользователем A нельзя прочитать или изменить данные пользователя B (интеграционные тесты на реальном Postgres).
+- [x] 2.7 Тесты RLS: под пользователем A нельзя прочитать или изменить данные пользователя B (интеграционные тесты на реальном Postgres).
 - [ ] 2.8 Проверка: вход через GitHub → кабинет → перезагрузка страницы → пользователь всё ещё в системе; запрос к API без токена → 401.
 
 ## Фаза 3. Импорт проекта
@@ -242,3 +242,4 @@ supabase/           Миграции БД, RLS-политики, seed, конф�
 |---|---|---|---|
 | 13.12.2026 | 0.1–0.8 | Удалены `dist/`, `.DS_Store`, `bun.lock`, `lovable-tagger` и конфиг Playwright от Lovable; мета-теги свои; с лендинга убраны выдуманные статистика, бегущая строка и статусы в подвале; удалены 3 неиспользуемых компонента, 46 неиспользуемых shadcn-компонентов и 38 неиспользуемых зависимостей; исправлена вёрстка тарифов (карточки были нулевой ширины); исправлено падение `Checkout` (`addCredits`); модалка оплаты: прогресс не выше 100 %, закрытие по Esc и клику по фону; включены `strict`, `noUnusedLocals`, `noUnusedParameters`, `noUncheckedIndexedAccess`; линтер запрещает `any`, `ts-ignore` и предупреждения. | `npm run typecheck`: 0 ошибок. `npm run lint` (`--max-warnings 0`): 0. `npm test`: 1 файл, 1 тест пройден. `npm run build`: успешно. `npx playwright test e2e/landing.spec.ts` (390 и 1440 px): 2 из 2, ошибок в консоли нет, три кнопки тарифов видимы и нажимаются. |
 | 13.12.2026 | 1.1–1.6, 1.8, 1.9 | npm workspaces: `apps/web` (бывший фронтенд), `apps/api` (Express 5 + TS, старый JS-бэкенд удалён), `apps/worker` (pg-boss), `packages/shared` (коды ошибок, `AppError`, `parseEnv`, схема health). Конфигурация через zod во всех приложениях, без значений-заглушек: API и воркер падают со списком проблем, фронтенд показывает экран «Application is not configured»; фиктивный вход GitHub удалён. `.env.example` для каждого приложения. Локальный Supabase (CLI 3.6, `supabase/config.jsonc`), скрипты `db:*`. API: helmet, CORS по списку origin, лимит тела, rate limit, request id, pino, единый обработчик ошибок. `npm run dev` поднимает Supabase, API, воркер и фронтенд и корректно их останавливает. Закрыты все уязвимости `npm audit`: react-router 7, vite 8, vitest 5, jsdom 31. | `npm run typecheck`, `npm run lint`: 0 ошибок. `npm test`: 4 файла, 21 тест. `npm run test:integration` (реальный Postgres в локальном Supabase): 2 файла, 3 теста. `npm run e2e`: 2 из 2. `npm run build`: web, api, worker собраны. `npm audit`: 0 уязвимостей. Чистый клон → `npm ci` → `npm run dev` → `curl /api/health` = 200 `{"status":"ok"}`, фронтенд 200, в консоли браузера ошибок нет; без `DATABASE_URL` API и воркер завершаются с кодом 1 и списком проблем. |
+| 13.12.2026 | 2.1–2.3, 2.5, 2.7 | Миграция `supabase/migrations/20261213223253_init_schema.sql`: 18 таблиц из 2.1, RLS включён и форсирован на каждой; anon без прав; пользователь читает только своё; результаты воркера только для чтения; статус проекта и `commit_sha` пользователь менять не может; ответ ассистента в чате пользователь подделать не может; журнал кредитов неизменяем (удаление только каскадом при удалении пользователя). Триггер `handle_new_user` создаёт профиль (логин, имя, аватар GitHub) и счёт кредитов. API: проверка JWT Supabase по JWKS (только асимметричные алгоритмы, issuer, audience, срок, роль `authenticated`), `db.withUser` выполняет запросы под ролью пользователя с RLS, эндпоинт `GET /api/me` (профиль и баланс из журнала). Сгенерированы TS-типы схемы. | `npm run test:integration`: 4 файла, 26 тестов (RLS на реальном Postgres под ролями `authenticated`/`anon`, PostgREST с настоящими JWT, `/api/me` с токеном из Supabase Auth). Контрольная проверка: при отключённом RLS на `projects` 5 тестов падают. `npm test`: 33 теста (в т.ч. 9 на проверку JWT: просроченный, чужой ключ, чужой issuer/audience, роль anon, HS256, мусор). `typecheck`, `lint`: 0 ошибок. |
