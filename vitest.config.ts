@@ -1,16 +1,26 @@
 import { defineConfig } from "vitest/config";
-import react from "@vitejs/plugin-react";
-import path from "path";
 
 export default defineConfig({
-  plugins: [react()],
   test: {
-    environment: "jsdom",
-    globals: true,
-    setupFiles: ["./src/test/setup.ts"],
-    include: ["src/**/*.{test,spec}.{ts,tsx}"],
-  },
-  resolve: {
-    alias: { "@": path.resolve(__dirname, "./src") },
+    projects: [
+      "apps/web/vitest.config.ts",
+      {
+        test: {
+          name: "node",
+          environment: "node",
+          include: ["apps/{api,worker}/src/**/*.test.ts", "packages/*/src/**/*.test.ts"],
+          exclude: ["**/*.int.test.ts", "**/node_modules/**"],
+        },
+      },
+      {
+        test: {
+          name: "integration",
+          environment: "node",
+          include: ["apps/*/src/**/*.int.test.ts", "packages/*/src/**/*.int.test.ts", "supabase/tests/**/*.int.test.ts"],
+          fileParallelism: false,
+          testTimeout: 30_000,
+        },
+      },
+    ],
   },
 });
