@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { User, Session } from "@supabase/supabase-js";
+import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { AuthContext } from "./auth";
 
@@ -9,14 +10,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check active session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setLoading(false);
-    });
+    supabase.auth.getSession().then(
+      ({ data: { session }, error }) => {
+        if (error) toast.error(`Could not restore session: ${error.message}`);
+        setSession(session);
+        setUser(session?.user ?? null);
+        setLoading(false);
+      },
+      (error: unknown) => {
+        toast.error(`Could not restore session: ${error instanceof Error ? error.message : String(error)}`);
+        setLoading(false);
+      },
+    );
 
-    // Listen for changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
       setUser(session?.user ?? null);
@@ -37,9 +43,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const logout = async () => {
-    await supabase.auth.signOut();
-    setUser(null);
-    setSession(null);
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
   };
 
   return (

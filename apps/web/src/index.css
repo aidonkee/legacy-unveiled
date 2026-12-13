@@ -141,7 +141,8 @@
   box-shadow: 4px 4px 0px 0px black;
 }
 
-.glitch-hover:hover {
+/* Анимируется содержимое, а не сама кнопка: clip-path на кнопке делал её некликабельной при наведении. */
+.glitch-hover:hover > * {
   animation: glitch 0.3s infinite;
 }
 
