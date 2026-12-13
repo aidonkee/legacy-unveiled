@@ -1,24 +1,25 @@
-import React, { useState } from "react";
+import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Terminal, ShieldAlert, Cpu, Download } from "lucide-react";
-import CompatibilityTicker from "@/components/CompatibilityTicker";
+import { Terminal, ShieldAlert, Cpu } from "lucide-react";
 import TransmissionLogic from "@/components/TransmissionLogic";
-import SystemStats from "@/components/SystemStats";
 import RetroPaymentModal from "@/components/RetroPaymentModal";
 import LoginButton from "@/components/LoginButton";
 import { motion } from "framer-motion";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/context/auth";
+import { cn } from "@/lib/utils";
 
 const LandingPage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [modalOpen, setModalOpen] = useState(false);
-  const [selectedTier, setSelectedTier] = useState<string | null>(null);
-
-  const handleBuy = (tier: string) => {
-    setSelectedTier(tier);
+  const handleBuy = () => {
     setModalOpen(true);
   };
+  const closeModal = useCallback(() => setModalOpen(false), []);
+  const completePayment = useCallback(() => {
+    setModalOpen(false);
+    navigate("/checkout");
+  }, [navigate]);
 
   return (
     <div className="min-h-screen bg-[#121212] font-mono text-white overflow-x-hidden scanlines relative">
@@ -57,9 +58,6 @@ const LandingPage = () => {
           animate={{ opacity: 1, scale: 1 }}
           className="mb-8"
         >
-          <span className="px-4 py-1 bg-[#ff007f] text-black font-pixel text-[10px] uppercase tracking-widest hard-shadow-pink mb-4 inline-block">
-            v4.2.1 Alpha Deployment
-          </span>
           <h1 className="text-5xl md:text-8xl font-black uppercase tracking-tight mb-6 retro-neon-text leading-none">
             The Necromancer <br />
             <span className="text-[#ff007f]">For Your Code</span>
@@ -72,12 +70,7 @@ const LandingPage = () => {
         </p>
 
         <LoginButton large className="mb-12" />
-        
-        <CompatibilityTicker />
       </main>
-
-      {/* Stats Section */}
-      <SystemStats />
 
       {/* Logic Flow */}
       <TransmissionLogic />
@@ -109,7 +102,7 @@ const LandingPage = () => {
             price="99" 
             credits="5,000" 
             color="bg-neutral-800"
-            onBuy={() => handleBuy('STARTUP')}
+            onBuy={handleBuy}
           />
           
           <PricingDisk 
@@ -118,7 +111,7 @@ const LandingPage = () => {
             credits="25,000" 
             color="bg-[#00d2ff]"
             featured
-            onBuy={() => handleBuy('PROFESSIONAL')}
+            onBuy={handleBuy}
           />
           
           <PricingDisk 
@@ -126,38 +119,38 @@ const LandingPage = () => {
             price="CUSTOM" 
             credits="UNLIMITED" 
             color="bg-[#ff007f]"
-            onBuy={() => handleBuy('ENTERPRISE')}
+            onBuy={handleBuy}
           />
         </div>
       </section>
       
       <RetroPaymentModal 
         isOpen={modalOpen} 
-        onClose={() => setModalOpen(false)}
-        onComplete={() => {
-          setModalOpen(false);
-          navigate('/checkout');
-        }}
+        onClose={closeModal}
+        onComplete={completePayment}
       />
 
       <footer className="py-12 text-center text-[10px] text-gray-600 border-t border-white/10 relative z-10 font-mono tracking-widest uppercase">
-        <div className="mb-4 flex justify-center gap-4">
-           <span>X-TERM: ACTIVE</span>
-           <span>NEURAL-LINK: STABLE</span>
-           <span>CREDITS: SYNCED</span>
-        </div>
-        © 2026 Legacy Exhumator. All rights reserved. [REV_04]
+        © 2026 Legacy Exhumator. All rights reserved.
       </footer>
     </div>
   );
 };
 
-// Internal Floppy Disk Component
-const PricingDisk = ({ tier, price, credits, color, featured, onBuy }: any) => (
+interface PricingDiskProps {
+  tier: string;
+  price: string;
+  credits: string;
+  color: string;
+  featured?: boolean;
+  onBuy: () => void;
+}
+
+const PricingDisk = ({ tier, price, credits, color, featured = false, onBuy }: PricingDiskProps) => (
   <motion.div 
     whileHover={{ y: -10 }}
     className={cn(
-      "relative aspect-square max-w-[340px] mx-auto group cursor-pointer",
+      "relative w-full aspect-square max-w-[340px] mx-auto group cursor-pointer",
       featured ? "z-20 scale-105" : "z-10"
     )}
   >
@@ -202,7 +195,5 @@ const PricingDisk = ({ tier, price, credits, color, featured, onBuy }: any) => (
     </div>
   </motion.div>
 );
-
-const cn = (...classes: any) => classes.filter(Boolean).join(" ");
 
 export default LandingPage;

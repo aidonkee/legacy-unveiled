@@ -1,5 +1,5 @@
 import React, { useState, useRef, useMemo } from "react";
-import { Loader2, Sparkles, AlertTriangle, Code2, X, Terminal } from "lucide-react";
+import { Loader2, Sparkles, AlertTriangle, X, Terminal } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 

@@ -1,15 +1,7 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { CreditContext } from "./credits";
 
-interface CreditContextType {
-  credits: number;
-  loading: boolean;
-  consumeCredits: (amount: number) => Promise<boolean>;
-  refreshCredits: () => Promise<void>;
-}
-
-const CreditContext = createContext<CreditContextType | undefined>(undefined);
-
-export const CreditProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const CreditProvider = ({ children }: { children: ReactNode }) => {
   const [credits, setCredits] = useState<number>(5000);
   const [loading, setLoading] = useState(false);
 
@@ -30,21 +22,17 @@ export const CreditProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return false;
   };
 
+  const addCredits = (amount: number) => {
+    setCredits(prev => prev + amount);
+  };
+
   useEffect(() => {
     refreshCredits();
   }, []);
 
   return (
-    <CreditContext.Provider value={{ credits, loading, consumeCredits, refreshCredits }}>
+    <CreditContext.Provider value={{ credits, loading, consumeCredits, addCredits, refreshCredits }}>
       {children}
     </CreditContext.Provider>
   );
-};
-
-export const useCredits = () => {
-  const context = useContext(CreditContext);
-  if (context === undefined) {
-    throw new Error("useCredits must be used within a CreditProvider");
-  }
-  return context;
 };

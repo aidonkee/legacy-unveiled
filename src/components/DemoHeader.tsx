@@ -2,7 +2,7 @@ import { ChevronDown, Plus, Skull } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/context/auth";
 
 interface DemoHeaderProps {
   credits: number;

@@ -91,6 +91,7 @@ const DependencyGraph = ({ isActive }: DependencyGraphProps) => {
           {edges.slice(0, visibleEdges).map((edge, i) => {
             const from = nodePositions[edge.from];
             const to = nodePositions[edge.to];
+            if (!from || !to) return null;
             const midX = (from.x + 60 + to.x + 60) / 2;
             const midY = (from.y + 18 + to.y + 18) / 2;
             const offsetX = (i % 2 === 0 ? 1 : -1) * 20;

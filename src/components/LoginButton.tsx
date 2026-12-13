@@ -1,6 +1,5 @@
-import React from "react";
 import { Github, LogOut } from "lucide-react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/context/auth";
 import { cn } from "@/lib/utils";
 
 interface LoginButtonProps {

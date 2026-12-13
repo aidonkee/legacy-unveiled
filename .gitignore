@@ -1,2 +1,27 @@
-node_modules
- 
+# Зависимости
+node_modules/
+
+# Сборка и артефакты
+dist/
+build/
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Окружение и секреты
+.env
+.env.*
+!.env.example
+
+# Системные файлы и редакторы
+.DS_Store
+*.log
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Локальные данные Supabase
+supabase/.branches/
+supabase/.temp/

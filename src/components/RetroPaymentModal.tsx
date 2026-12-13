@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface RetroPaymentModalProps {
@@ -11,21 +11,28 @@ const RetroPaymentModal = ({ isOpen, onClose, onComplete }: RetroPaymentModalPro
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    if (isOpen) {
-      setProgress(0);
-      const interval = setInterval(() => {
-        setProgress(prev => {
-          if (prev >= 100) {
-            clearInterval(interval);
-            setTimeout(onComplete, 500);
-            return 100;
-          }
-          return prev + Math.random() * 15;
-        });
-      }, 400);
-      return () => clearInterval(interval);
-    }
+    if (!isOpen) return;
+    setProgress(0);
+    const interval = setInterval(() => {
+      setProgress(prev => Math.min(100, prev + Math.random() * 15));
+    }, 400);
+    return () => clearInterval(interval);
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || progress < 100) return;
+    const timer = setTimeout(onComplete, 500);
+    return () => clearTimeout(timer);
+  }, [isOpen, progress, onComplete]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
 
   return (
     <AnimatePresence>
@@ -35,6 +42,7 @@ const RetroPaymentModal = ({ isOpen, onClose, onComplete }: RetroPaymentModalPro
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            onClick={onClose}
             className="absolute inset-0 bg-black/80 backdrop-blur-sm"
           />
           

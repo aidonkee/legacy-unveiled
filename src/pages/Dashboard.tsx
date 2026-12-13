@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import DemoHeader from "@/components/DemoHeader";
 import SourceCodePanel from "@/components/SourceCodePanel";
 import DependencyGraph from "@/components/DependencyGraph";
-import { useCredits } from "@/context/CreditContext";
+import { useCredits } from "@/context/credits";
 import { toast } from "sonner";
 
 const Dashboard = () => {

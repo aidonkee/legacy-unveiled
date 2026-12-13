@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useCredits } from "@/context/CreditContext";
+import { useCredits } from "@/context/credits";
 import { CreditCard, Loader2 } from "lucide-react";
 
 const Checkout = () => {
